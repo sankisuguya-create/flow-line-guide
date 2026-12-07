@@ -290,11 +290,47 @@ await step('パレット：用具・設備／矢印・目印／人 に分かれ�
   await p.click('#eBack');
 });
 
-await step('まとめて印刷：1配置1枚', async () => {
+await step('場面：写して動かす／映す画面で送る／用意する物は場面ごと', async () => {
+  await p.click('[data-scene="gym"]'); await p.click('#hNew');
+  await p.click('[data-add="gbox"]');
+  assert.equal(await p.isVisible('#eSteps'), false, '場面が1つのうちは出さない');
+  await p.click('#eMore summary'); await p.click('#eStepAdd');
+  assert.deepEqual(await p.$$eval('#eSteps button', b => b.map(x => x.textContent)), ['場面1', '場面2']);
+  await p.click('[data-add="gmat"]');   // 場面2にだけマット
+  let l = await lastLayout();
+  assert.equal(l.stepOn, 2 - 1, '編集中は 直している場面を top に入れる'); assert.equal(l.top.length, 2); assert.equal(l.steps[0].top.length, 1);
+  await p.click('#eShow');
+  l = await lastLayout();
+  assert.equal(l.stepOn, undefined, '編集を出たら 場面1が top'); assert.equal(l.top.length, 1, '場面1は跳び箱だけ'); assert.equal(l.steps[0].top.length, 2);
+  assert.equal((await p.textContent('#sStepName')).trim(), '場面2（2/2）', '直していた場面から映す');
+  if ((await p.getAttribute('#sPrep', 'aria-pressed')) !== 'true') await p.click('#sPrep');
+  assert.equal(await p.locator('#away .prep li').count(), 2);
+  await p.keyboard.press('ArrowLeft');
+  assert.equal((await p.textContent('#sStepName')).trim(), '場面1（1/2）');
+  assert.equal(await p.locator('#away .prep li').count(), 1, '場面1の用意する物');
+  await p.click('#sPrep'); await p.click('#sBack');
+});
+
+await step('導線資料の点として書き出す：組・先生を m で', async () => {
+  await p.click('#hNew');
+  await p.click('[data-add="classgroup"]'); await p.click('[data-add="teacher"]');
+  await p.click('#eMore summary');
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#ePoints')]);
+  const out = JSON.parse(await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8'));
+  assert.equal(out.space, 'gym');
+  assert.deepEqual(Object.keys(out.points).sort(), ['kumi.1', 'sensei']);
+  const W = await p.evaluate(() => DESK.w / 1000);
+  for (const v of Object.values(out.points)) assert.ok(v[0] >= 0 && v[0] <= W && Number.isFinite(v[1]), 'm で場の中');
+  assert.equal(out.pointLabels['kumi.1'], '1組');
+  await p.click('#eBack');
+});
+
+await step('まとめて印刷：1配置1枚（場面のある配置は 場面ごとに1枚）', async () => {
   await p.evaluate(() => { window.print = () => { window.__pages = document.querySelectorAll('#printArea .pg').length; }; });
   await p.click('#hPrint'); await p.click('#pGo');
-  const cards = await p.locator('.card').count();
-  assert.equal(await p.evaluate(() => window.__pages), cards);
+  const want = await p.evaluate(() => orderedLayouts().filter(l => scOf(l) === scene).reduce((a, l) => a + sceneCount(l), 0));
+  assert.ok(want > await p.locator('.card').count(), '場面2つの配置がある');
+  assert.equal(await p.evaluate(() => window.__pages), want);
 });
 
 assert.deepEqual(errs, [], 'ページのエラー');

@@ -46,13 +46,7 @@ function sanitize(s) {
       var it = ITEMS[id];
       return it && it.kind === 'top' && (SCENES[sc].items ? (it.scenes || []).indexOf(sc) >= 0 : !(it.scenes || []).length);
     };
-    return {
-      id: String(l.id), name: String(l.name || '無題'), yomi: String(l.yomi || ''), flip: l.flip !== false, scene: sc,
-      bg: sc !== 'desk' && floorColor(l.bg) ? l.bg : undefined,
-      frame: l.frame === 'all' ? 'all' : undefined,   // 映す範囲：'all'＝周りも（無い＝主の部屋だけ）
-      lines: Array.isArray(l.lines) ? l.lines.filter(function (c) { return typeof c === 'string'; }).slice(0, 12) : undefined,   // 床のラインの出す色
-      rot: sc !== 'desk' && [90, 180, 270].indexOf(+l.rot) >= 0 ? +l.rot : undefined,   // 場所の向き（90°ずつ）
-      top: l.top.filter(function (p) { return ok(p.item); }).map(function (p) {
+    var clean = function (top) { return (Array.isArray(top) ? top : []).filter(function (p) { return p && ok(p.item); }).map(function (p) {
         return { item: p.item, state: ITEMS[p.item].states[p.state] ? p.state : Object.keys(ITEMS[p.item].states)[0], x: +p.x || SCENES[sc].w / 2, y: +p.y || SCENES[sc].d / 2, r: +p.r || 0, label: !!p.label,
                  size: ITEMS[p.item].sizes && ITEMS[p.item].sizes[p.size] ? p.size : undefined, color: ITEMS[p.item].colors && p.color != null ? (p.color | 0) : undefined,
                  text: ITEMS[p.item].text && p.text ? String(p.text).slice(0, 16) : undefined,
@@ -63,7 +57,17 @@ function sanitize(s) {
                  num: hasCtl(p.item, 'grid') && p.num ? true : undefined, n0: hasCtl(p.item, 'grid') && p.num && +p.n0 > 1 ? Math.min(99, +p.n0 | 0) : undefined, nord: hasCtl(p.item, 'grid') && p.nord === 'v' ? 'v' : undefined,
                  nx: hasCtl(p.item, 'grid') ? kidsN(p).nx : undefined, ny: hasCtl(p.item, 'grid') ? kidsN(p).ny : undefined,
                  pts: hasCtl(p.item, 'path') && Array.isArray(p.pts) ? p.pts.filter(function (q) { return Array.isArray(q) && isFinite(q[0]) && isFinite(q[1]); }).map(function (q) { return [+q[0], +q[1]]; }) : undefined, s: scaleOf(p) !== 1 ? scaleOf(p) : undefined };
-      }),
+      }); };
+    return {
+      id: String(l.id), name: String(l.name || '無題'), yomi: String(l.yomi || ''), flip: l.flip !== false, scene: sc,
+      bg: sc !== 'desk' && floorColor(l.bg) ? l.bg : undefined,
+      frame: l.frame === 'all' ? 'all' : undefined,   // 映す範囲：'all'＝周りも（無い＝主の部屋だけ）
+      lines: Array.isArray(l.lines) ? l.lines.filter(function (c) { return typeof c === 'string'; }).slice(0, 12) : undefined,   // 床のラインの出す色
+      rot: sc !== 'desk' && [90, 180, 270].indexOf(+l.rot) >= 0 ? +l.rot : undefined,   // 場所の向き（90°ずつ）
+      top: clean(l.top),
+      steps: Array.isArray(l.steps) && l.steps.length ? l.steps.slice(0, 7).map(function (st) { return { name: String((st && st.name) || '').slice(0, 12), top: clean(st && st.top) }; }) : undefined,   // 場面2から（場面1は top）
+      step1: l.step1 ? String(l.step1).slice(0, 12) : undefined,
+      stepOn: Array.isArray(l.steps) && +l.stepOn > 0 && +l.stepOn <= Math.min(7, l.steps.length) ? +l.stepOn | 0 : undefined,   // 編集中に top へ入れている場面（ふだんは無い＝場面1）,
       hooks: sc === 'desk' ? {
         left: ((l.hooks || {}).left || []).filter(isHang).map(function (h) { return { item: h.item, label: !!h.label }; }),
         right: ((l.hooks || {}).right || []).filter(isHang).map(function (h) { return { item: h.item, label: !!h.label }; })
@@ -74,6 +78,23 @@ function sanitize(s) {
   });
   return { ver: SAVE_VER, layouts: layouts, recent: Array.isArray(s.recent) ? s.recent.map(String) : [], prefs: Object.assign(base.prefs, s.prefs || {}) };
 }
+/* 場面：1つの配置に 準備→本番→片付け のような段階を持たせる。場面1は top、場面2からは steps[i].top。
+   編集では いま直している場面を top に入れて（stepOn）、ほかの仕組み（ドラッグ・元に戻す・保存）をそのまま使う */
+function sceneCount(l) { return 1 + (l.steps ? l.steps.length : 0); }
+function sceneTops(l) {   // 場面の順に並べた top（編集中の入れかえを ほどく）
+  var a = [l.top].concat((l.steps || []).map(function (s) { return s.top; })), k = l.stepOn | 0;
+  if (k > 0) { var t = a[0]; a[0] = a[k]; a[k] = t; }
+  return a;
+}
+function sceneNames(l) { return [l.step1 || '場面1'].concat((l.steps || []).map(function (s, i) { return s.name || '場面' + (i + 2); })); }
+function setStepOn(l, k) {   // 場面 k を top に入れる（0＝場面1）
+  var on = l.stepOn | 0;
+  if (on === k) return;
+  function sw(i) { if (i > 0) { var t = l.top; l.top = l.steps[i - 1].top; l.steps[i - 1].top = t; } }
+  sw(on); sw(k);
+  if (k) l.stepOn = k; else delete l.stepOn;
+}
+function sceneLayout(l, k) { return Object.assign({}, l, { top: sceneTops(l)[k] || l.top }); }   // 描く用：場面 k を top にした写し
 /* 物が持つ 編集画面の追加の操作（ITEMS の controls）：'grid'＝横・縦の人数、'path'＝矢印をのばす */
 function hasCtl(id, c) { return ((ITEMS[id] || {}).controls || []).indexOf(c) >= 0; }
 /* 場所を一時的に切り替えて描く（終わったら 元の場所に戻す。戻し忘れを防ぐ） */
