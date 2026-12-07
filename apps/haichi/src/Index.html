@@ -45,6 +45,7 @@
     <button type="button" id="sSides" class="tb" aria-pressed="true">側面図</button>
     <button type="button" id="sChair" class="tb" aria-pressed="false">椅子</button>
     <button type="button" id="sRuby" class="tb" aria-pressed="true">ふりがな</button>
+    <span id="sSteps" class="seg steps" hidden><button type="button" id="sStepPrev" class="tb" aria-label="前の場面">◀</button><span id="sStepName" class="stepname"></span><button type="button" id="sStepNext" class="tb" aria-label="次の場面">▶</button></span>
     <button type="button" id="sPrep" class="tb" aria-pressed="false" hidden>用意する物</button>
     <button type="button" id="sFrame" class="tb" aria-pressed="false" hidden>周りも映す</button>
     <button type="button" id="sText" class="tb" aria-pressed="true" hidden>エリア名</button>
@@ -93,6 +94,7 @@
         </div>
       </details>
     </div>
+    <div id="eSteps" class="seg steps" role="group" aria-label="場面" hidden></div>
     <span id="ePeers" class="peers" hidden></span>
     <span class="sp"></span>
     <button type="button" id="eUndo" class="tbtn" title="元に戻す（Ctrl+Z）" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>元に戻す</span></button><button type="button" id="eRedo" class="tbtn" title="やり直し（Ctrl+Y）" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg><span>やり直し</span></button>
@@ -100,6 +102,10 @@
     <details class="dispmenu" id="eMore">
       <summary class="tbtn" title="この配置の複製・削除"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>その他</span></summary>
       <div class="dpanel">
+        <button type="button" id="eStepAdd">場面を足す（いまの場面を写す）</button>
+        <button type="button" id="eStepName">場面の名前を変える</button>
+        <button type="button" id="eStepDel" class="danger">この場面を消す</button>
+        <button type="button" id="ePoints" hidden>導線資料の点として書き出す</button>
         <button type="button" id="eCopy">この配置を複製</button>
         <button type="button" id="eDel" class="danger">この配置を削除</button>
       </div>

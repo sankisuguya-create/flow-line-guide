@@ -12,7 +12,81 @@ function openEdit(id) {
   $('eName').value = cur.name; $('eYomi').value = cur.yomi; $('eFlip').checked = cur.flip;
   go('vEdit'); renderEdit(); renderPalette();
 }
+/* 場面の切りかえ（編集）：押した場面を top に入れて描き直す。選びと元に戻すの履歴は場面ごとに分けない */
+function renderSteps() {
+  $('ePoints').hidden = !SCENE.space;
+  var n = sceneCount(cur), on = cur.stepOn | 0, names = sceneNames(cur);
+  $('eSteps').hidden = n < 2;
+  $('eSteps').innerHTML = n < 2 ? '' : names.map(function (nm, i) { return '<button type="button" data-step="' + i + '" aria-pressed="' + (i === on) + '" class="' + (i === on ? 'on' : '') + '">' + esc(nm) + '</button>'; }).join('');
+  $('eStepName').hidden = $('eStepDel').hidden = n < 2;
+}
+$('eSteps').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-step]'); if (!b) return;
+  setStepOn(cur, +b.getAttribute('data-step')); sel = -1; msel = []; save(); renderEdit();
+});
+/* 導線資料（engine）の点として書き出す：組のまとまり・児童・先生・見学・列の位置を、場の実寸（m・回す前の向き）で。
+   出力は space.json の points / pointLabels の形。行事の spaces/<授業>/space.json（extends）に貼る */
+function layoutPoints(l) {
+  var b = SCENE.base || SCENE, r = SCENE.rot || 0, pts = {}, labels = {}, cnt = {};
+  function base(x, y) {   // 回した場所の座標 → 元の向き（data.js turnedScene／draw.js floorTopSvg の逆）
+    if (r === 90) return [y, b.d - x];
+    if (r === 180) return [b.w - x, b.d - y];
+    if (r === 270) return [b.w - y, x];
+    return [x, y];
+  }
+  function put(key, label, p) {
+    var k = key; if (pts[k]) { var i = 2; while (pts[key + '-' + i]) i++; k = key + '-' + i; }
+    var q = base(p.x, p.y); pts[k] = [Math.round(q[0] / 100) / 10, Math.round(q[1] / 100) / 10];
+    if (label) labels[k] = label;
+  }
+  l.top.forEach(function (p) {
+    var c = colorIndex(p), nm = p.lname ? String(p.lname) : '';
+    if (p.item === 'classgroup') put('kumi.' + (c + 1), nm || (c + 1) + '組', p);
+    else if (p.item === 'kids') put(c > 0 ? 'kumi.' + c : 'jido', nm || (c > 0 ? c + '組' : '児童'), p);
+    else if (p.item === 'teacher') put('sensei', nm || '先生', p);
+    else if (p.item === 'kengaku') put('kengaku', nm || '見学', p);
+    else if (/^(person|rowdot|rowline|rowseno)$/.test(p.item)) put('retsu', nm || '列', p);
+    else if (nm) { cnt.p = (cnt.p || 0) + 1; put('mark.' + cnt.p, nm, p); }   // 名前を付けた用具も 目印の点にする
+  });
+  return { space: SCENE.space.id, from: l.name + (sceneCount(l) > 1 ? '（' + sceneNames(l)[l.stepOn | 0] + '）' : ''), points: pts, pointLabels: labels };
+}
+$('ePoints').onclick = function () {
+  var out = layoutPoints(cur), n = Object.keys(out.points).length;
+  $('eMore').open = false;
+  if (!n) { toast('書き出す点がありません（組のまとまり・児童・先生・見学・列、または名前を付けた物）'); return; }
+  var text = JSON.stringify(out, null, 1);
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = cur.name + '-点.json'; a.click();
+  try { navigator.clipboard.writeText(text).catch(function () {}); } catch (e) {}   // 許可が無ければ ファイルだけ
+  toast(n + '個の点を書き出しました（ファイルとクリップボード）');
+};
+$('eStepAdd').onclick = function () {   // いまの場面を写して 次の場面にする（そこから動かす）
+  if (sceneCount(cur) >= 8) { toast('場面は8つまでです'); return; }
+  var on = cur.stepOn | 0; setStepOn(cur, 0);
+  var tops = sceneTops(cur), copy = clone(tops[on]);
+  cur.steps = cur.steps || [];
+  cur.steps.splice(on, 0, { name: '', top: copy });   // 写しは いまの場面のすぐ後ろ
+  setStepOn(cur, on + 1); sel = -1; msel = [];
+  $('eMore').open = false; save(); renderEdit(); toast('場面' + (on + 2) + 'を足しました。動かしてください');
+};
+$('eStepName').onclick = function () {
+  var on = cur.stepOn | 0, nm = prompt('場面の名前（例：準備・本番・片付け）', sceneNames(cur)[on]);
+  if (nm === null) return; nm = nm.trim().slice(0, 12);
+  if (on === 0) { if (nm) cur.step1 = nm; else delete cur.step1; } else { cur.steps[on - 1].name = nm; }
+  $('eMore').open = false; save(); renderEdit();
+};
+$('eStepDel').onclick = function () {
+  var on = cur.stepOn | 0, names = sceneNames(cur);
+  if (sceneCount(cur) < 2 || !confirm('「' + names[on] + '」の場面を消します。よろしいですか？')) return;
+  setStepOn(cur, 0);
+  if (on === 0) { var nx = cur.steps.shift(); cur.top = nx.top; if (nx.name) cur.step1 = nx.name; else delete cur.step1; }
+  else cur.steps.splice(on - 1, 1);
+  if (!cur.steps.length) delete cur.steps;
+  setStepOn(cur, cur.steps ? Math.max(0, on - 1) : 0); sel = -1; msel = [];
+  $('eMore').open = false; save(); renderEdit();
+};
 function renderEdit() {
+  renderSteps();
   var t = topView(cur, { ruby: false, sel: msel.length > 1 ? msel : sel, ref: msel.length > 1 ? sel : -1, grid: S.prefs.gridShow === false ? null : gridLevel(S.prefs.grid) });   // 線を消しても交点への吸着は続く
   var b = t.box, pad = 60 * K;
   var svg = $('editSvg');
@@ -203,8 +277,8 @@ document.addEventListener('pointerdown', function (e) {   // ▾ の板は 外�
 });
 $('eGridShow').onchange = function () { S.prefs.gridShow = this.checked; save(); renderEdit(); };
 $('eOutline').onchange = function () { OUTLINE = S.prefs.outline = this.checked; save(); renderEdit(); };
-$('eBack').onclick = renderHome;
-$('eShow').onclick = function () { openShow(cur.id); };
+$('eBack').onclick = function () { if (cur.stepOn) { setStepOn(cur, 0); save(); } renderHome(); };   // 編集を出るときは 場面1を top に戻す
+$('eShow').onclick = function () { var on = cur.stepOn | 0; if (on) { setStepOn(cur, 0); save(); } openShow(cur.id, on); };   // 直していた場面から映す
 $('eCopy').onclick = function () {
   var c = clone(cur); c.id = 'l' + Date.now().toString(36); c.name = cur.name + '（コピー）';
   S.layouts.splice(S.layouts.indexOf(cur) + 1, 0, c); save(); openEdit(c.id); toast('複製しました');

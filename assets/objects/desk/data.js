@@ -740,8 +740,8 @@ var DEFAULT_LAYOUTS = [
       { item: 'podium',     state: 'closed', x: 37500, y: 12500, r: 270 },   // 舞台の上、フロアを向く
       { item: 'classgroup', state: 'r2', x: 23750, y: 6250,  r: 90, color: 0 },
       { item: 'classgroup', state: 'r2', x: 23750, y: 10000, r: 90, color: 1 },
-      { item: 'classgroup', state: 'r2', x: 23750, y: 12500, r: 90, color: 2 },
-      { item: 'classgroup', state: 'r2', x: 23750, y: 16250, r: 90, color: 3 },
+      { item: 'classgroup', state: 'r2', x: 23750, y: 13750, r: 90, color: 2 },
+      { item: 'classgroup', state: 'r2', x: 23750, y: 17500, r: 90, color: 3 },
       { item: 'teacher',    state: 'closed', x: 32500, y: 12500, r: 0 },
       { item: 'broadcast',  state: 'closed', x: 33750, y: 2500, r: 0 },
       { item: 'pipechairs', state: 'c5', x: 11250, y: 5000, r: 270 },    // 来賓席：舞台（東）を向く
@@ -752,7 +752,7 @@ var DEFAULT_LAYOUTS = [
   { id: 'g_mat4', scene: 'gym', name: 'マット運動（4コース）', yomi: 'まっとうんどう', flip: true,
     top: (function () {
       var t = [];
-      [6250, 10000, 12500, 16250].forEach(function (y, k) {
+      [6250, 10000, 13750, 17500].forEach(function (y, k) {
         t.push({ item: 'kids', state: 'closed', x: 11250, y: y, r: 0, nx: 4, ny: 1, color: k + 1 });
         t.push({ item: 'startline', state: 'closed', x: 15000, y: y, r: 90 });
         t.push({ item: 'gmat', state: 'hide', x: 18750, y: y, r: 90, size: 's', label: k === 0 });
