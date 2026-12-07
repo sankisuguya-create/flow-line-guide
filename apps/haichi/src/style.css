@@ -54,6 +54,12 @@ ruby rt{font-size:.45em;font-weight:400;color:var(--ink-soft)}
 .away{flex:0 0 auto;width:clamp(150px,13vw,240px);display:flex;flex-direction:column;gap:12px;overflow:auto;
   border-left:1px solid var(--rule-soft);padding-left:12px}
 .away:empty{display:none}
+.prep ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.prep li{display:flex;align-items:center;gap:6px;font-size:clamp(14px,1.8vh,22px);font-weight:700}
+.prep .pi svg{width:clamp(28px,3.6vh,44px);height:clamp(28px,3.6vh,44px);display:block}
+.prep .pn{flex:1;min-width:0}
+.prep small{font-weight:400;font-size:.8em}
+.prep b{white-space:nowrap}
 .away h3{margin:0 0 4px;font-size:clamp(18px,2.4vh,28px)}
 .away .icons{display:flex;flex-wrap:wrap;gap:8px}
 .away figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:clamp(14px,1.8vh,22px);font-weight:700;text-align:center}

@@ -9,12 +9,12 @@ SPACES.forEach(function (sp) {
   if (SCENES[sp.id] && !SCENES[sp.id].desk) {
     var S0 = SCENES[sp.id], W = sp.size[0] * 1000, D = sp.size[1] * 1000, g = S0.grid;
     S0.space = sp; S0.w = W; S0.d = D; S0.k = 30;   // 文字・余白の倍率は場の広さによらず体育館（幅20m）の時と同じ
-    var c0 = { nx: Math.max(1, Math.round(W / 5000)), ny: Math.max(1, Math.round(D / 5000)) };
+    var c0 = { nx: W / 5000, ny: D / 5000 };   // 目は いつも 5m・2.5m・1.25m ちょうど（割り切れない広さでも 交点の座標が端数にならない。端の目が欠けるだけ）
     S0.grid = [{ id: 'coarse', name: g[0].name, nx: c0.nx, ny: c0.ny }, { id: 'normal', name: g[1].name, nx: c0.nx * 2, ny: c0.ny * 2 }, { id: 'fine', name: g[2].name, nx: c0.nx * 4, ny: c0.ny * 4 }];
     return;
   }
   var id = 'sp-' + sp.id, w = sp.size[0] * 1000, d = sp.size[1] * 1000, name = sp.title.replace(/（.*?）/g, '');
-  function lv(m) { return { nx: Math.max(1, Math.round(w / m)), ny: Math.max(1, Math.round(d / m)) }; }
+  function lv(m) { return { nx: w / m, ny: d / m }; }   // 目の長さを m で固定（分割数は端数でよい）
   var c = lv(5000), n = { nx: c.nx * 2, ny: c.ny * 2 }, f = { nx: c.nx * 4, ny: c.ny * 4 };   // 2倍ずつ（段を変えても交点がずれない）
   SCENES[id] = { id: id, name: name, title: name + 'の配置図', space: sp, w: w, d: d, k: 30,   // 文字・余白の倍率は体育館（幅20m）と同じ。用具の大きさがそろって見える
    
@@ -46,7 +46,7 @@ function spaceFloorSvg(sp, bg, rot) {   // rot：場所を回したときの角�
   var LINE_C = { 白: '#FFFFFF', 青: '#4A90D9', 黄: '#E8B820', 緑: '#2E8B57', 黒: '#2B2B2B', 紺: '#1F2F5C', 赤: '#C0392B' };
   (sp.floor || []).forEach(function (f) {
     if (LINES_SHOW && LINES_SHOW.indexOf(f.c) < 0) return;   // 配置ごとに選んだ色だけ（topView が lay.lines を入れる）
-    if (f.c === '白') s += '<path d="' + f.d + '" fill="none" stroke="#B9AE96" stroke-width="0.12"/>';   // 白は明るい床で消えるので、下に薄い縁
+    if (f.c === '白') s += '<path d="' + f.d + '" fill="none" stroke="#B9AE96" stroke-width="' + 0.12 * FS + '"/>';   // 白は明るい床で消えるので、下に薄い縁
     s += '<path d="' + f.d + '" fill="none" stroke="' + (LINE_C[f.c] || f.c) + '" stroke-width="' + 0.07 * FS + '" opacity="0.85"/>';
   });
   sp.areas.forEach(function (a) {

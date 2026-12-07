@@ -112,6 +112,12 @@ ruby rt{font-size:.45em;font-weight:400;color:var(--ink-soft)}
 .away{flex:0 0 auto;width:clamp(150px,13vw,240px);display:flex;flex-direction:column;gap:12px;overflow:auto;
   border-left:1px solid var(--rule-soft);padding-left:12px}
 .away:empty{display:none}
+.prep ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.prep li{display:flex;align-items:center;gap:6px;font-size:clamp(14px,1.8vh,22px);font-weight:700}
+.prep .pi svg{width:clamp(28px,3.6vh,44px);height:clamp(28px,3.6vh,44px);display:block}
+.prep .pn{flex:1;min-width:0}
+.prep small{font-weight:400;font-size:.8em}
+.prep b{white-space:nowrap}
 .away h3{margin:0 0 4px;font-size:clamp(18px,2.4vh,28px)}
 .away .icons{display:flex;flex-wrap:wrap;gap:8px}
 .away figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:clamp(14px,1.8vh,22px);font-weight:700;text-align:center}
@@ -367,6 +373,7 @@ svg text{font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic UI","Noto Sans J
     <button type="button" id="sSides" class="tb" aria-pressed="true">側面図</button>
     <button type="button" id="sChair" class="tb" aria-pressed="false">椅子</button>
     <button type="button" id="sRuby" class="tb" aria-pressed="true">ふりがな</button>
+    <button type="button" id="sPrep" class="tb" aria-pressed="false" hidden>用意する物</button>
     <button type="button" id="sFrame" class="tb" aria-pressed="false" hidden>周りも映す</button>
     <button type="button" id="sText" class="tb" aria-pressed="true" hidden>エリア名</button>
     <button type="button" id="sOutline" class="tb" aria-pressed="false">輪郭を強調</button>
@@ -1241,47 +1248,47 @@ var DEFAULT_LAYOUTS = [
       return t;
     })(),
     hooks: { left: [], right: [] }, away: [] },
-  /* 体育館（場「体育館」の床。フロアは x 6.3〜35.25m・y 0〜23.8m、東が舞台）。座標は「こまかい」の交点（約1.27m×1.19m） */
+  /* 体育館（場「体育館」の床。フロアは x 6.3〜35.25m・y 0〜23.8m、東が舞台）。座標は「こまかい」の交点（1.25m） */
   { id: 'g_tobibako3', scene: 'gym', name: '跳び箱（3コース）', yomi: 'とびばこ', flip: true,
     top: (function () {
       var t = [];
-      [15187.5, 21515.625, 27843.75].forEach(function (x, k) {   // 南から北へ助走：待つ列→スタートライン→ロイター板→跳び箱→マット
-        t.push({ item: 'gmat', state: 'hide', x: x, y: 4760, r: 0, size: 'l' });
-        t.push({ item: 'gbox', state: ['dan4', 'dan5', 'dan6'][k], x: x, y: 7140, r: 0, label: k === 0 });
-        t.push({ item: 'gboard', state: 'closed', x: x, y: 10710, r: 0 });
-        t.push({ item: 'arrow', state: 'go', x: x, y: 15470, r: 0 });
-        t.push({ item: 'startline', state: 'closed', x: x, y: 17850, r: 0 });
-        t.push({ item: 'kids', state: 'closed', x: x, y: 21420, r: 0, nx: 2, ny: 4 });
+      [15000, 21250, 27500].forEach(function (x, k) {   // 南から北へ助走：待つ列→スタートライン→ロイター板→跳び箱→マット
+        t.push({ item: 'gmat', state: 'hide', x: x, y: 5000, r: 0, size: 'l' });
+        t.push({ item: 'gbox', state: ['dan4', 'dan5', 'dan6'][k], x: x, y: 7500, r: 0, label: k === 0 });
+        t.push({ item: 'gboard', state: 'closed', x: x, y: 11250, r: 0 });
+        t.push({ item: 'arrow', state: 'go', x: x, y: 15000, r: 0 });
+        t.push({ item: 'startline', state: 'closed', x: x, y: 17500, r: 0 });
+        t.push({ item: 'kids', state: 'closed', x: x, y: 21250, r: 0, nx: 2, ny: 4 });
       });
-      t.push({ item: 'teacher', state: 'closed', x: 11390.625, y: 9520, r: 0 });
+      t.push({ item: 'teacher', state: 'closed', x: 11250, y: 10000, r: 0 });
       return t;
     })(),
     hooks: { left: [], right: [] }, away: [] },
   { id: 'g_shukai', scene: 'gym', name: '体育館の集会', yomi: 'たいいくかんのしゅうかい', flip: false,
     top: [
-      { item: 'podium',     state: 'closed', x: 37968.75, y: 11900, r: 270 },   // 舞台の上、フロアを向く
-      { item: 'classgroup', state: 'r2', x: 24046.875, y: 5950,  r: 90, color: 0 },
-      { item: 'classgroup', state: 'r2', x: 24046.875, y: 9520, r: 90, color: 1 },
-      { item: 'classgroup', state: 'r2', x: 24046.875, y: 13090, r: 90, color: 2 },
-      { item: 'classgroup', state: 'r2', x: 24046.875, y: 16660, r: 90, color: 3 },
-      { item: 'teacher',    state: 'closed', x: 32906.25, y: 11900, r: 0 },
-      { item: 'broadcast',  state: 'closed', x: 34171.875, y: 2380, r: 0 },
-      { item: 'pipechairs', state: 'c5', x: 11390.625, y: 4760, r: 270 },    // 来賓席：舞台（東）を向く
-      { item: 'pipechairs', state: 'c5', x: 11390.625, y: 19040, r: 270 }
+      { item: 'podium',     state: 'closed', x: 37500, y: 12500, r: 270 },   // 舞台の上、フロアを向く
+      { item: 'classgroup', state: 'r2', x: 23750, y: 6250,  r: 90, color: 0 },
+      { item: 'classgroup', state: 'r2', x: 23750, y: 10000, r: 90, color: 1 },
+      { item: 'classgroup', state: 'r2', x: 23750, y: 12500, r: 90, color: 2 },
+      { item: 'classgroup', state: 'r2', x: 23750, y: 16250, r: 90, color: 3 },
+      { item: 'teacher',    state: 'closed', x: 32500, y: 12500, r: 0 },
+      { item: 'broadcast',  state: 'closed', x: 33750, y: 2500, r: 0 },
+      { item: 'pipechairs', state: 'c5', x: 11250, y: 5000, r: 270 },    // 来賓席：舞台（東）を向く
+      { item: 'pipechairs', state: 'c5', x: 11250, y: 18750, r: 270 }
     ],
     hooks: { left: [], right: [] }, away: [] },
   /* 体育館：マット運動。東西に4コース（西で待ち、東へ転がる）。6号マットを2枚ずつ縦につなぐ */
   { id: 'g_mat4', scene: 'gym', name: 'マット運動（4コース）', yomi: 'まっとうんどう', flip: true,
     top: (function () {
       var t = [];
-      [5950, 9520, 13090, 16660].forEach(function (y, k) {
-        t.push({ item: 'kids', state: 'closed', x: 11390.625, y: y, r: 0, nx: 4, ny: 1, color: k + 1 });
-        t.push({ item: 'startline', state: 'closed', x: 15187.5, y: y, r: 90 });
-        t.push({ item: 'gmat', state: 'hide', x: 18984.375, y: y, r: 90, size: 's', label: k === 0 });
-        t.push({ item: 'gmat', state: 'hide', x: 21515.625, y: y, r: 90, size: 's' });
-        t.push({ item: 'arrow', state: 'go', x: 26578.125, y: y, r: 90 });
+      [6250, 10000, 12500, 16250].forEach(function (y, k) {
+        t.push({ item: 'kids', state: 'closed', x: 11250, y: y, r: 0, nx: 4, ny: 1, color: k + 1 });
+        t.push({ item: 'startline', state: 'closed', x: 15000, y: y, r: 90 });
+        t.push({ item: 'gmat', state: 'hide', x: 18750, y: y, r: 90, size: 's', label: k === 0 });
+        t.push({ item: 'gmat', state: 'hide', x: 21250, y: y, r: 90, size: 's' });
+        t.push({ item: 'arrow', state: 'go', x: 26250, y: y, r: 90 });
       });
-      t.push({ item: 'teacher', state: 'closed', x: 31640.625, y: 11900, r: 0 });
+      t.push({ item: 'teacher', state: 'closed', x: 31250, y: 12500, r: 0 });
       return t;
     })(),
     hooks: { left: [], right: [] }, away: [] },
@@ -1289,14 +1296,14 @@ var DEFAULT_LAYOUTS = [
   { id: 'g_beam4', scene: 'gym', name: '平均台（4コース）', yomi: 'へいきんだい', flip: true,
     top: (function () {
       var t = [];
-      [13921.875, 18984.375, 25312.5, 29109.375].forEach(function (x, k) {
-        t.push({ item: 'gbeam', state: 'closed', x: x, y: 9520, r: 90, label: k === 0 });
-        t.push({ item: 'gmat', state: 'hide', x: x, y: 2380, r: 0, size: 's' });
-        t.push({ item: 'startline', state: 'closed', x: x, y: 13090, r: 0 });
-        t.push({ item: 'arrow', state: 'go', x: x, y: 15470, r: 0 });
-        t.push({ item: 'kids', state: 'closed', x: x, y: 21420, r: 0, nx: 2, ny: 4 });
+      [13750, 18750, 25000, 28750].forEach(function (x, k) {
+        t.push({ item: 'gbeam', state: 'closed', x: x, y: 10000, r: 90, label: k === 0 });
+        t.push({ item: 'gmat', state: 'hide', x: x, y: 2500, r: 0, size: 's' });
+        t.push({ item: 'startline', state: 'closed', x: x, y: 12500, r: 0 });
+        t.push({ item: 'arrow', state: 'go', x: x, y: 15000, r: 0 });
+        t.push({ item: 'kids', state: 'closed', x: x, y: 21250, r: 0, nx: 2, ny: 4 });
       });
-      t.push({ item: 'teacher', state: 'closed', x: 10125, y: 9520, r: 0 });
+      t.push({ item: 'teacher', state: 'closed', x: 10000, y: 10000, r: 0 });
       return t;
     })(),
     hooks: { left: [], right: [] }, away: [] },
@@ -1304,27 +1311,27 @@ var DEFAULT_LAYOUTS = [
   { id: 'g_nawa4', scene: 'gym', name: '長なわとび（4組）', yomi: 'ながなわとび', flip: true,
     top: (function () {
       var t = [];
-      [[15187.5, 5950], [29109.375, 5950], [15187.5, 17850], [29109.375, 17850]].forEach(function (c, k) {
+      [[15000, 6250], [28750, 6250], [15000, 17500], [28750, 17500]].forEach(function (c, k) {
         t.push({ item: 'longrope', state: 'closed', x: c[0], y: c[1], r: 0, label: k === 0 });
-        t.push({ item: 'kids', state: 'closed', x: c[0] - 5062.5, y: c[1], r: 0, nx: 1, ny: 6, color: k + 1 });
-        t.push({ item: 'arrow', state: 'zag', x: c[0], y: c[1] + 2380, r: 90 });
+        t.push({ item: 'kids', state: 'closed', x: c[0] - 5000, y: c[1], r: 0, nx: 1, ny: 6, color: k + 1 });
+        t.push({ item: 'arrow', state: 'zag', x: c[0], y: c[1] + 2500, r: 90 });
       });
-      t.push({ item: 'teacher', state: 'closed', x: 21515.625, y: 11900, r: 0 });
+      t.push({ item: 'teacher', state: 'closed', x: 21250, y: 12500, r: 0 });
       return t;
     })(),
     hooks: { left: [], right: [] }, away: [] },
-  /* プール（場「プールエリア」。上が南、図の左が東。座標は「こまかい」の交点：x 1.25m・y 1.1875m）
+  /* プール（場「プールエリア」。上が南、図の左が東。座標は「こまかい」の交点（1.25m））
      整列：南に2組・北に2組（space.json の line.SE/SW/NE/NW）。見学は北東の隅、先生は南の中央と北西の角（死角を作らない） */
   { id: 'p_seiretsu', scene: 'sp-pool-area', name: 'プール（整列）', yomi: 'ぷーる（せいれつ）', flip: false,
     top: [
-      { item: 'classgroup', state: 'r2', x: 32500, y: 2375,  r: 90, color: 0 },
-      { item: 'classgroup', state: 'r2', x: 43750, y: 2375,  r: 90, color: 1 },
-      { item: 'classgroup', state: 'r2', x: 32500, y: 24937.5, r: 90, color: 2 },
-      { item: 'classgroup', state: 'r2', x: 43750, y: 24937.5, r: 90, color: 3 },
-      { item: 'teacher', state: 'closed', x: 38750, y: 4750, r: 0 },
-      { item: 'teacher', state: 'closed', x: 53750, y: 21375, r: 0 },
-      { item: 'kengaku', state: 'closed', x: 18750, y: 26125, r: 0 },
-      { item: 'kengaku', state: 'closed', x: 20000, y: 26125, r: 0 }
+      { item: 'classgroup', state: 'r2', x: 32500, y: 2500,  r: 90, color: 0 },
+      { item: 'classgroup', state: 'r2', x: 43750, y: 2500,  r: 90, color: 1 },
+      { item: 'classgroup', state: 'r2', x: 32500, y: 25000, r: 90, color: 2 },
+      { item: 'classgroup', state: 'r2', x: 43750, y: 25000, r: 90, color: 3 },
+      { item: 'teacher', state: 'closed', x: 38750, y: 5000, r: 0 },
+      { item: 'teacher', state: 'closed', x: 53750, y: 21250, r: 0 },
+      { item: 'kengaku', state: 'closed', x: 18750, y: 26250, r: 0 },
+      { item: 'kengaku', state: 'closed', x: 20000, y: 26250, r: 0 }
     ],
     hooks: { left: [], right: [] }, away: [] },
   /* 運動場（場「運動場」。運動場は 配置図から 東西約78m×南北約43m。もとの縦長（40×60m）の配置を 左回りに90°回して当てた） */
@@ -1913,12 +1920,12 @@ SPACES.forEach(function (sp) {
   if (SCENES[sp.id] && !SCENES[sp.id].desk) {
     var S0 = SCENES[sp.id], W = sp.size[0] * 1000, D = sp.size[1] * 1000, g = S0.grid;
     S0.space = sp; S0.w = W; S0.d = D; S0.k = 30;   // 文字・余白の倍率は場の広さによらず体育館（幅20m）の時と同じ
-    var c0 = { nx: Math.max(1, Math.round(W / 5000)), ny: Math.max(1, Math.round(D / 5000)) };
+    var c0 = { nx: W / 5000, ny: D / 5000 };   // 目は いつも 5m・2.5m・1.25m ちょうど（割り切れない広さでも 交点の座標が端数にならない。端の目が欠けるだけ）
     S0.grid = [{ id: 'coarse', name: g[0].name, nx: c0.nx, ny: c0.ny }, { id: 'normal', name: g[1].name, nx: c0.nx * 2, ny: c0.ny * 2 }, { id: 'fine', name: g[2].name, nx: c0.nx * 4, ny: c0.ny * 4 }];
     return;
   }
   var id = 'sp-' + sp.id, w = sp.size[0] * 1000, d = sp.size[1] * 1000, name = sp.title.replace(/（.*?）/g, '');
-  function lv(m) { return { nx: Math.max(1, Math.round(w / m)), ny: Math.max(1, Math.round(d / m)) }; }
+  function lv(m) { return { nx: w / m, ny: d / m }; }   // 目の長さを m で固定（分割数は端数でよい）
   var c = lv(5000), n = { nx: c.nx * 2, ny: c.ny * 2 }, f = { nx: c.nx * 4, ny: c.ny * 4 };   // 2倍ずつ（段を変えても交点がずれない）
   SCENES[id] = { id: id, name: name, title: name + 'の配置図', space: sp, w: w, d: d, k: 30,   // 文字・余白の倍率は体育館（幅20m）と同じ。用具の大きさがそろって見える
    
@@ -1950,7 +1957,7 @@ function spaceFloorSvg(sp, bg, rot) {   // rot：場所を回したときの角�
   var LINE_C = { 白: '#FFFFFF', 青: '#4A90D9', 黄: '#E8B820', 緑: '#2E8B57', 黒: '#2B2B2B', 紺: '#1F2F5C', 赤: '#C0392B' };
   (sp.floor || []).forEach(function (f) {
     if (LINES_SHOW && LINES_SHOW.indexOf(f.c) < 0) return;   // 配置ごとに選んだ色だけ（topView が lay.lines を入れる）
-    if (f.c === '白') s += '<path d="' + f.d + '" fill="none" stroke="#B9AE96" stroke-width="0.12"/>';   // 白は明るい床で消えるので、下に薄い縁
+    if (f.c === '白') s += '<path d="' + f.d + '" fill="none" stroke="#B9AE96" stroke-width="' + 0.12 * FS + '"/>';   // 白は明るい床で消えるので、下に薄い縁
     s += '<path d="' + f.d + '" fill="none" stroke="' + (LINE_C[f.c] || f.c) + '" stroke-width="' + 0.07 * FS + '" opacity="0.85"/>';
   });
   sp.areas.forEach(function (a) {
@@ -2973,11 +2980,36 @@ function renderShowIn() {
   $('sSides').disabled = S.prefs.group;
   $('sRuby').setAttribute('aria-pressed', String(S.prefs.ruby));
   $('sOutline').setAttribute('aria-pressed', String(OUTLINE));
+  $('sPrep').hidden = deskMode; $('sPrep').setAttribute('aria-pressed', String(!!S.prefs.prep));
   $('sFrame').hidden = !mainFrame(); $('sFrame').setAttribute('aria-pressed', String(cur.frame === 'all'));
   $('sText').hidden = !SCENE.space; $('sText').setAttribute('aria-pressed', String(SPACE_TEXT));
   renderAway();
 }
-function renderAway() { $('away').innerHTML = awayHtml(cur); }
+function renderAway() { $('away').innerHTML = SCENE.desk ? awayHtml(cur) : S.prefs.prep ? prepHtml(cur) : ''; }
+/* 用意する物：置いた用具を数えて並べる（人・列・矢印・文字は数えない）。準備係への指示や倉庫からの持ち出しに使う */
+var PREP_SKIP = { person: 1, rowdot: 1, rowline: 1, rowseno: 1, arrow: 1, classgroup: 1, kids: 1, teacher: 1, kengaku: 1, words: 1, dim: 1, island: 1, ushape: 1 };
+function prepList(l) {
+  var rows = {}, order = [];
+  l.top.forEach(function (p) {
+    var it = ITEMS[p.item]; if (!it || PREP_SKIP[p.item]) return;
+    var n = 1, sub = [];
+    if (p.item === 'pipechairs') n = p.state === 'c5' ? 5 : 1;   // 5脚の並びは5つと数える
+    else if (Object.keys(it.states).length > 1 && STATE_NAMES[p.state]) sub.push(STATE_NAMES[p.state]);
+    if (it.sizes && it.sizes[p.size]) sub.push(it.sizes[p.size].name);
+    var key = p.item + '|' + sub.join('・');
+    if (!rows[key]) { rows[key] = { item: p.item, sub: sub.join('・'), n: 0 }; order.push(key); }
+    rows[key].n += n;
+  });
+  var first = {}; order.forEach(function (k, i) { var it = rows[k].item; if (!(it in first)) first[it] = i; });
+  return order.map(function (k) { return rows[k]; }).sort(function (a, b) { return first[a.item] - first[b.item] || (a.sub < b.sub ? -1 : a.sub > b.sub ? 1 : 0); });   // 同じ用具は まとめて並べる
+}
+function prepHtml(l) {
+  var list = prepList(l);
+  if (!list.length) return '';
+  return '<section class="prep"><h3>' + itemNameHtml('{用意|ようい}する{物|もの}') + '</h3><ul>' + list.map(function (r) {
+    return '<li><span class="pi">' + iconSvg(r.item, 40) + '</span><span class="pn">' + itemNameHtml(ITEMS[r.item].name) + (r.sub ? '<small>（' + esc(r.sub) + '）</small>' : '') + '</span><b>×' + r.n + '</b></li>';
+  }).join('') + '</ul></section>';
+}
 function awayHtml(l) {
   var html = '';
   PLACES.forEach(function (pl) {
@@ -2996,6 +3028,7 @@ $('sFlip').onclick = function () { flip = !flip; renderShow(); };
 $('sSides').onclick = function () { S.prefs.topOnly = !S.prefs.topOnly; save(); renderShow(); };
 $('sChair').onclick = function () { S.prefs.chair = !S.prefs.chair; save(); renderShow(); };
 $('sRuby').onclick = function () { S.prefs.ruby = !S.prefs.ruby; save(); renderShow(); };
+$('sPrep').onclick = function () { S.prefs.prep = !S.prefs.prep; save(); renderShow(); };   // 用意する物の一覧（端末に保存）
 $('sFrame').onclick = function () { if (cur.frame === 'all') delete cur.frame; else cur.frame = 'all'; save(); renderShow(); };   // 主の部屋だけ ⇔ 周りも（配置ごとに保存）
 $('sText').onclick = function () { SPACE_TEXT = S.prefs.spaceText = !SPACE_TEXT; save(); renderShow(); };
 $('sOutline').onclick = function () { OUTLINE = S.prefs.outline = !OUTLINE; save(); renderShow(); };
@@ -3021,7 +3054,7 @@ function printPageIn(l, o) {
   o.frame = true;   // 刷るときも 映す画面と同じ範囲
   var c = deskMode && S.prefs.group ? composeGroup(l, o) : composeSingle(l, o);
   var vb = c.viewBox.split(' ').map(Number);
-  var aw = deskMode ? awayHtml(l) : '';
+  var aw = deskMode ? awayHtml(l) : S.prefs.prep ? prepHtml(l) : '';   // 場所の配置は「用意する物」を出しているときだけ刷る
   // 紙の向き：図が大きく刷れるほう。使える広さ（mm）は余白・見出し・しまう物の列を引いたもの（style.css の印刷の節）
   var side = aw ? 42 : 0, fit = function (W, H) { return Math.min((W - side) / vb[2], H / vb[3]); };
   var land = fit(277, 174) > fit(190, 261);
@@ -3248,6 +3281,7 @@ $('pItems').addEventListener('click', function (e) {
   if (tab === 'top') {
     if (id === 'dim' && !DIM_SHOW) DIM_SHOW = S.prefs.dimShow = true;   // 隠しているときに足したら 出す
     cur.top.push({ item: id, state: Object.keys(ITEMS[id].states)[0], x: DESK.w / 2, y: DESK.d / 2, r: 0, label: false });
+    clampP(cur.top[cur.top.length - 1]);   // 床の中央が交点でない広さ（目の長さ固定の場）でも 交点に置く
     sel = cur.top.length - 1;
   } else if (tab === 'hang') cur.hooks[dest.hang].push({ item: id, label: false });
   else cur.away.push({ item: id, place: dest.away, label: false });

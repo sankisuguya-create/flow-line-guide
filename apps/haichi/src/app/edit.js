@@ -169,6 +169,7 @@ $('pItems').addEventListener('click', function (e) {
   if (tab === 'top') {
     if (id === 'dim' && !DIM_SHOW) DIM_SHOW = S.prefs.dimShow = true;   // 隠しているときに足したら 出す
     cur.top.push({ item: id, state: Object.keys(ITEMS[id].states)[0], x: DESK.w / 2, y: DESK.d / 2, r: 0, label: false });
+    clampP(cur.top[cur.top.length - 1]);   // 床の中央が交点でない広さ（目の長さ固定の場）でも 交点に置く
     sel = cur.top.length - 1;
   } else if (tab === 'hang') cur.hooks[dest.hang].push({ item: id, label: false });
   else cur.away.push({ item: id, place: dest.away, label: false });
