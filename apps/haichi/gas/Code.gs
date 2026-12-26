@@ -10,10 +10,17 @@ var SHEET_NAME = 'layouts';
 var COLS = ['id', 'json', 'ver', 'by', 'at', 'del'];
 var MAX_JSON = 49000;   // セル1つの上限（50000字）より少し小さく
 
+/* タブのアイコン。画像は homeroom-tools の shared/icons/favicon/（版を固定して jsDelivr から）。付けられなくても画面は開く */
+var TAB_ICON = 'https://cdn.jsdelivr.net/gh/sankisuguya-create/homeroom-tools@1eeb8483a623e39382c51de29987995696fc1e3a/shared/icons/favicon/map.png';
+function withIcon_(out) {
+  try { out.setFaviconUrl(TAB_ICON); } catch (e) { /* アイコンが無いだけ */ }
+  return out;
+}
+
 function doGet() {
-  return HtmlService.createHtmlOutputFromFile('Index').setTitle('配置図')
+  return withIcon_(HtmlService.createHtmlOutputFromFile('Index').setTitle('配置図')
     .addMetaTag('viewport', 'width=device-width,initial-scale=1')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.DEFAULT);
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.DEFAULT));
 }
 
 /* ---- 画面から呼ぶ ---- */
