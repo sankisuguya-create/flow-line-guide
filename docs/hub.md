@@ -15,10 +15,10 @@
 | `assets/icons/`・`assets/ui/` | 素材 | アイコン（Lucide・Tabler 人物、ライセンス同梱）と共通の見た目（base.css）。homeroom-tools の複製（各 `ORIGIN.md`） |
 | `engine/player/` | 操作UI | 再生部 `flow.js`・見た目 `flow.css`・ひな形 `page.html` |
 | `guides/<行事>/plans/<場面>.json` | 中身 | 組・動き・場面のことば・合図・未確定事項 |
-| `guides/<行事>/<場面>.html` | 生成物 | `engine/tools/build.mjs` が作る。配布にも GAS にも同じファイルを使う。直接直さない |
+| `guides/<行事>/gas/<場面>.html` | 生成物 | `engine/tools/build.mjs` が作る。配布にも GAS にも同じファイルを使う。直接直さない。`gas/` が無い資料（GAS で配らない見本）は `dist/` に作る |
 | `engine/tools/` | 道具 | `build.mjs`（生成と検査）・`check.mjs`（ブラウザで撮って確かめる）・`align.html`（間取り合わせ） |
 
-既存の `guides/undokai/nyutai.html` `relay.html` は手書きのまま残す（模擬型のリレーはデータ化しない。`kikaku.md` 1節）。
+既存の `guides/undokai/gas/nyutai.html` `relay.html` は手書きのまま残す（模擬型のリレーはデータ化しない。`kikaku.md` 1節）。
 
 ## 基礎の場と上乗せ（extends）
 
@@ -29,7 +29,7 @@
 
 | 置き場 | 中身 |
 |---|---|
-| `assets/spaces/pool-area/` | **プールエリア基礎**。プール指導の資料はここから始める。見本：`guides/pool-area/plans/kihon.json` → `guides/pool-area/kihon.html` |
+| `assets/spaces/pool-area/` | **プールエリア基礎**。プール指導の資料はここから始める。見本：`guides/pool-area/plans/kihon.json` → `guides/pool-area/dist/kihon.html` |
 | `guides/<行事>/spaces/<授業>/` | `"extends": "pool-area"`。教室など授業固有の区画・点・通路、組と場所の対応（`alias`: `{"line.1": "line.SE"}`）、ラベルの上書き |
 
 基礎の点の名前は組番号に依らない（`line.SE`＝南東の整列場所、`kutsu.yokoE`＝入口の東の上ばき置き場）。
@@ -119,7 +119,7 @@
 
 ```bash
 node engine/tools/build.mjs guides/suiei/plans/dai1ji.json   # 生成。引数なしで guides/*/plans/ を全部
-node engine/tools/check.mjs guides/suiei/dai1ji.html <撮影先>   # Chromebook幅とスマホ横で撮る
+node engine/tools/check.mjs guides/suiei/gas/dai1ji.html <撮影先>   # Chromebook幅とスマホ横で撮る
 ```
 
 `build.mjs` が止める（終了コード1）もの：存在しない点・行けない経路（一方通行の向き違い）・前の到着より早い出発。

@@ -26,25 +26,27 @@ flow-line-guide/
 ├─ guides/<行事・単元>/     資料。階層はここで止める
 │   ├─ plans/              中身（計画書から起こしたデータ）
 │   ├─ spaces/             その資料だけの上乗せ（extends）
-│   ├─ <場面>.html         配る1ファイル＝GASに貼るファイル（生成物は直接直さない）
-│   └─ Code.gs・index.html・README.md   GAS配信一式
+│   ├─ gas/                GASに貼るもの。中のファイルを全部貼る（Code.gs・index.html・<場面>.html）
+│   │                       <場面>.html はそのまま配れる1ファイル（plans/ から作った物は直接直さない）
+│   ├─ dist/               GASで配らない見本（生成物。pool-area だけ）
+│   └─ README.md           公開手順
 └─ docs/                   設計メモ（hub.md・kikaku.md・tsuika.md）
 ```
 
 行事・単元が増えたら `guides/ongakukai/` のように階層を1つ足す。
 **階層は行事までで止める。** 学年でさらに分けると、全学年共通の資料の置き場が歯抜けになる。
 
-各 `guides/*/<場面>.html` は**単一ファイルで完結**する。外部CSS・外部JS・外部画像を一切使わない。
+各 `guides/*/gas/<場面>.html` は**単一ファイルで完結**する。外部CSS・外部JS・外部画像を一切使わない。
 ダブルクリックでブラウザが開けば動く。オフラインでも動く。
 
 `guides` 版はGAS版とCSS 2行しか違わず、GAS版も手元のブラウザで開けるため廃止した。
-配布用と GAS 用は同じ1ファイル（`guides/<行事>/<場面>.html`）。二つに分けず、反映漏れを防ぐ。
+配布用と GAS 用は同じ1ファイル（`guides/<行事>/gas/<場面>.html`）。二つに分けず、反映漏れを防ぐ。
 
 ## 命名
 
-`guides/<行事>/<場面>.html`
+`guides/<行事>/gas/<場面>.html`
 
-例：`guides/undokai/nyutai.html` / `guides/ongakukai/idou.html`
+例：`guides/undokai/gas/nyutai.html` / `guides/ongakukai/gas/idou.html`
 
 ローマ字・小文字で命名する。行事ごとにプロジェクトが分かれるので、行事の接頭辞は付けない。
 
@@ -52,7 +54,7 @@ flow-line-guide/
 
 ### 手元で開く
 
-`guides/<行事>/<場面>.html` をブラウザで開くだけ。
+`guides/<行事>/gas/<場面>.html` をブラウザで開くだけ。
 
 ### 児童・職員に配る
 
@@ -72,11 +74,11 @@ Classroomの資料としてHTMLファイルを添付する方法は、児童側�
 
 ## 収録している資料
 
-### プールエリア 基礎（`guides/pool-area/kihon.html`、生成）
+### プールエリア 基礎（`guides/pool-area/dist/kihon.html`、生成）
 
 プール周りの区画と動線の決まりだけを持つ基礎データ `assets/spaces/pool-area/` の見本。プール指導の資料はこの基礎に上乗せして作る。
 
-### 水泳 4年 1回目の動き（`guides/suiei/dai1ji.html`、生成）
+### 水泳 4年 1回目の動き（`guides/suiei/gas/dai1ji.html`、生成）
 
 `guides/suiei/plans/dai1ji.json` から生成。4クラスと見学者がプール周りを同時に動く。「だれを見る」で自分の組だけを追える。地図は**仮**（配置図・写真で `align.html` を使って確認済にする）。
 
@@ -89,7 +91,7 @@ Classroomの資料としてHTMLファイルを添付する方法は、児童側�
 
 跳び箱・ロイター板・白マットを同じ縮尺で、地図用（縦・横）・正面・横・斜め上に描く。並べた例つき。
 
-### 運動会 3年 入場・前つめ・退場（`guides/undokai/nyutai.html`）
+### 運動会 3年 入場・前つめ・退場（`guides/undokai/gas/nyutai.html`）
 
 場面は3つ。
 
@@ -100,7 +102,7 @@ Classroomの資料としてHTMLファイルを添付する方法は、児童側�
 
 6枚1組（2列×3行）の隊列が形を保ったまま移動する。長方形1つが4人。
 
-### 運動会 3年 半周リレーの動き方（`guides/undokai/relay.html`）
+### 運動会 3年 半周リレーの動き方（`guides/undokai/gas/relay.html`）
 
 1人の児童の動きを最初から最後まで追える。
 未走列 → 次走待ち場所 → レーン → 走る → 走り終えた列。
