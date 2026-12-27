@@ -1,5 +1,6 @@
 // guides/<行事>/plans/<場面>.json ＋ 場（guides/<行事>/spaces/ または assets/spaces/）＋ engine/player/
-//   → guides/<行事>/<場面>.html（1ファイル。配布にも GAS にも そのまま使う）
+//   → guides/<行事>/gas/<場面>.html（1ファイル。配布にも GAS にも そのまま使う）
+//     gas/ が無い資料（GAS で配らない見本）は guides/<行事>/dist/<場面>.html
 // 使い方: node engine/tools/build.mjs guides/suiei/plans/dai1ji.json   （引数なしなら guides/*/plans/ を全部）
 // 経路は space.json の通路を最短でたどる。所要時間＝道のり÷速さ（通路に minutes があればそれ）。
 import fs from "node:fs";
@@ -230,7 +231,7 @@ export function build(planPath) {
   const guide = path.dirname(path.dirname(planPath));          // guides/<行事>
   const space = loadSpace(plan.space, guide);
   const { warn, data } = compile(plan, space);
-  const out = `${guide}/${plan.key}.html`;
+  const out = `${guide}/${fs.existsSync(path.join(ROOT, guide, "gas")) ? "gas" : "dist"}/${plan.key}.html`;
   const html = rd("engine/player/page.html")
     .replace("/*TITLE*/", plan.title)
     .replace("/*CSS*/", () => rd("engine/player/flow.css"))

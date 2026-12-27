@@ -1,6 +1,6 @@
 # 運動会 ─ GASウェブアプリとして公開する手順
 
-このディレクトリで**GASプロジェクト1つ**。運動会の資料だけが入る。
+`gas/` の中身で**GASプロジェクト1つ**。運動会の資料だけが入る。
 他の行事は別プロジェクトにする。方針は `../README.md`。
 
 ## 1. プロジェクトを作る
@@ -8,16 +8,16 @@
 1. https://script.google.com を開き「新しいプロジェクト」
 2. プロジェクト名を「運動会 の しりょう」に変更
 
-## 2. ファイルを4つ用意する
+## 2. `gas/` の4つを貼る
 
 エディタ左の「ファイル」＋ボタンから追加します。HTMLは「HTML」を選ぶこと。
 
 | GAS上のファイル名 | 貼りつける内容 |
 |---|---|
-| `コード.gs`（既定のもの） | `Code.gs` の中身（既存の `myFunction` は消す） |
-| `index`（HTML） | `index.html` の中身 |
-| `nyutai`（HTML） | `nyutai.html` の中身 |
-| `relay`（HTML） | `relay.html` の中身 |
+| `コード.gs`（既定のもの） | `gas/Code.gs` の中身（既存の `myFunction` は消す） |
+| `index`（HTML） | `gas/index.html` の中身 |
+| `nyutai`（HTML） | `gas/nyutai.html` の中身 |
+| `relay`（HTML） | `gas/relay.html` の中身 |
 
 ファイル名は拡張子なしで入力します（GASが自動で `.html` を付ける）。
 `Code.gs` の `PAGES` がこの名前を `file` で参照しているので、綴りを変えないこと。
@@ -47,8 +47,8 @@
 
 ## 5. 資料を1本足すとき
 
-1. このディレクトリに `<場面>.html` を作る（`../../docs/tsuika.md`）
-2. `Code.gs` の `PAGES` に1行足す
+1. `gas/` に `<場面>.html` を作る（`../../docs/tsuika.md`）
+2. `gas/Code.gs` の `PAGES` に1行足す
 3. GASエディタにHTMLファイルを追加し、`Code.gs` を貼り直す
 4. 「デプロイを管理」→ 新バージョン
 
